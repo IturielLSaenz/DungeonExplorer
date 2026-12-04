@@ -2,7 +2,7 @@
 Proyecto para la materia de Programacion de estructuras de datos y algoritmos fundamentales.
 ## Cómo compilar
  
-Desde la carpeta `entrega1`:
+Desde la carpeta `entrega_final`:
  
 ```
 g++ -std=c++17 -Wall *.cpp -o dungeon
@@ -18,6 +18,15 @@ dungeon 42       # semilla fija: la misma semilla produce la misma partida
 El programa muestra la semilla al iniciar, para poder repetir cualquier partida. Después pide el nombre del jugador y su raza (1 = Elf, 2 = Human, 3 = Dwarf).
  
 Los archivos `data/monsters.csv` y `data/spells.csv` deben estar en la carpeta `data/` junto al ejecutable. Se asume que ambos CSV están bien formados.
+
+### Semillas de ejemplo
+ 
+| Semilla | Ruta del cheat code desde el cuarto 1 | Daño | Resultado siguiendo la ruta (Human) |
+| --- | --- | --- | --- |
+| `1` | 1 -> 4 -> 20 | 6 hp | Victoria |
+| `42` | 1 -> 2 -> 7 -> 12 -> 20 | 17 hp | Derrotado en el cuarto 12 (Observador) |
+ 
+Dijkstra solo considera las trampas, no a los monstruos. Por eso la ruta más barata puede pasar por un monstruo muy fuerte, como en la semilla 42.
  
 ## Estructura
  
@@ -47,6 +56,10 @@ Al vencer a un monstruo, el jugador recupera 2d20 de HP. El MP no se recupera du
 - **Una sola semilla para toda la partida:** `Juego` tiene el único generador `std::mt19937`. Por eso `Mapa::generar`, `Codice::monstruoAleatorio` y `Hechizo::tirarEfecto` lo reciben como parámetro.
 - **Costo de MP:** D&D no usa MP, así que se definió cantrip = 2 MP, nivel n = 5 × n MP y habilidades = 0 MP. Inflict Wounds cuesta 15 MP en lugar de 5 porque su daño (3d10) es alto para un hechizo de nivel 1.
 - **Copias de monstruos:** cada cuarto guarda su propia copia del monstruo, así que dos cuartos con la misma criatura no comparten HP.
+- **Entrada del jugador:** si escribe algo que no es un número ni `DIJKSTRA`, o un cuarto sin pasillo desde el actual, se le vuelve a preguntar.
+  
+Estas decisiones de diseño fueron motivadas fuertemente por mi Padre. 
+ 
 ## Fuentes de los hechizos
  
 Los 15 hechizos y habilidades se tomaron del SRD 5e (System Reference Document de D&D 5e), consultado en [5esrd.com](https://www.5esrd.com/database/spell). Los dados se simplificaron: no se suman los bonos fijos del SRD (por ejemplo, Magic Missile queda como 3d4).
@@ -68,3 +81,5 @@ Los 15 hechizos y habilidades se tomaron del SRD 5e (System Reference Document d
 | Mass Cure Wounds | Hechizo | SRD 5e |
 | Second Wind | Habilidad (Fighter) | SRD 5e |
 | Divine Smite | Habilidad (Paladin) | SRD 5e |
+
+Atribuyo a la IA y mi Padre por la explicacion y apoyo en la realizacion de este formato.
