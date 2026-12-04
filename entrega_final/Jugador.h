@@ -22,7 +22,7 @@ class Jugador{
         bool gastarMP(int);
         bool estaVivo() const;
         void registrarVictoria(const Monstruo&);
-        void mostrarResumen(const std::string& estado);
+        void mostrarResumen(const std::string& estado, const std::string& ruta, int cheatUsado); // aqui agregue las variables de la entrega final, no olvidar
         // getters
         std::string getNombre() const;
         Raza getRaza() const;

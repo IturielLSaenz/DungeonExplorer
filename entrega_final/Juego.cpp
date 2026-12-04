@@ -3,6 +3,7 @@
 #include <string>
 #include "listaDoble.h"
 #include "Hechizo.h"
+#include "Arista.h"
 
 Juego::Juego(unsigned int semilla):gen(semilla){}
 int Juego::tirarDado(int caras){
@@ -118,16 +119,110 @@ void Juego::ejecutar(){
     Raza raza = static_cast<Raza>(opcion-1); // static_cast convierte el numero en enum, facilita el uso
     Jugador jugador(nombre,raza,libro);
     mapa.generar(codice,gen);
-    std::string estado = "Victorioso: ha conquistado todos los cuartos";
-    for(int i = 1; i <= mapa.getNumCuartos();i++){
-        Cuarto& cuarto = mapa.obtenerCuarto(i);
-        Monstruo& monstruo = cuarto.getMonstruo();
-        if(monstruo.estaVivo() && combatir(jugador,cuarto)==false){
-            estado="Derrotado en el cuarto "+std::to_string(i)+" ("+cuarto.getMonstruo().getName()+")";
+    if(!mapa.esConexo()){
+        std::cerr<<"El mapa generado no es conexo"<<std::endl; // mensaje de error, sugerencia de mi Padre
+        return;
+    }
+    int actual = 1;
+    int salida = mapa.getNumCuartos();
+    int usoCheat = 0;
+    listaDoble<int> camino;
+    camino.insertarFinal(actual);
+    std::string estado;
+    
+    while(jugador.estaVivo()){
+        Cuarto& cuarto = mapa.obtenerCuarto(actual);
+
+        if(cuarto.getMonstruo().estaVivo()){
+            if(!combatir(jugador,cuarto)){
+                estado = "Derrotado en el cuarto: "+std::to_string(actual)+" "+cuarto.getMonstruo().getName();
+                break;
+            }
+        }
+        if(actual == salida && cuarto.estaConquistado()){
+            estado = "Victoria, ha llegado al cuarto salida: "+std::to_string(salida);
             break;
         }
+        mostrarPasillos(actual,jugador);
+        int destino = pedirDestino(actual,usoCheat);
+        
+        if(destino == -1){
+            estado = "Ha abandonado la partida en el cuarto: "+std::to_string(actual);
+            break;
+        }
+        const listaDoble<Arista>& pasillos = mapa.vecinos(actual);
+        int peso = pasillos.obtener(pasillos.buscar(Arista(destino,0))).getPeso();
+        jugador.recibirDanio(peso);
+        std::cout<<"Cruzar el pasillo: "<<actual<<" con destino: "<<destino<<" [Trampa: "<<peso<<"HP] HP "<<jugador.getNombre()<<": "<<jugador.getHP()<<std::endl;
+        camino.insertarFinal(destino);
+        if(!jugador.estaVivo()){
+            estado = "Ha muerto en el pasillo: "+std::to_string(actual)+" -> "+std::to_string(destino);
+            break;
+        }
+        actual = destino;
     }
-    //RESUMEN
-    std::cout<<"===== FIN DEL JUEGO ====="<<std::endl;
-    jugador.mostrarResumen(estado);
+    std::cout<<"\n===== FIN DEL JUEGO ====="<<std::endl;
+    jugador.mostrarResumen(estado,rutaAString(camino),usoCheat);
 }
+void Juego::mostrarPasillos(int actual, const Jugador& jugador) const{
+    const Cuarto& cuarto = mapa.obtenerCuarto(actual);
+    std::cout<<"\nCuarto "<<actual<<" ("<<cuarto.getMonstruo().getName()
+    <<(cuarto.estaConquistado() ? ", conquistado" : "")<<")   HP: "<<jugador.getHP()
+    <<"   MP: "<<jugador.getMP()<<std::endl;
+    std::cout<<"Pasillos:"<<std::endl;
+    const listaDoble<Arista>& pasillos = mapa.vecinos(actual);
+    for(int i = 0; i < pasillos.tamano(); i++){
+        const Arista& a = pasillos.obtener(i);
+        std::cout<<" -> Cuarto "<<a.getDestino()<<" trampa: "<<a.getPeso();
+        if(mapa.obtenerCuarto(a.getDestino()).estaConquistado()){
+            std::cout<<" [CONQUISTADO]";
+        }
+        std::cout<<std::endl; // si cae en el else
+    }
+}
+void Juego::usarCheat(int actual) const{
+    listaDoble<int> ruta;
+    int salida = mapa.getNumCuartos();
+    int costo = mapa.dijkstra(actual,salida,ruta);
+    std::cout<<"CHEAT ACTIVADO"<<std::endl;
+    std::cout<<"Ruta con menor danio hasta: "<<salida<<std::endl;
+    std::cout<<rutaAString(ruta)<<" danio total: "<<costo<<" HP"<<std::endl;
+}
+int Juego::pedirDestino(int actual, int& usoCheat){
+    const listaDoble<Arista>& pasillos = mapa.vecinos(actual);
+    while(true){
+        std::cout<<"Elige el cuarto destino: ";
+        std::string input;
+        if(!(std::cin>>input)){
+            return -1; // si no hay input, se abandona el juego
+        }
+        if(input=="DIJKSTRA"){
+            usoCheat++;
+            usarCheat(actual);
+            continue;
+        }
+        int destino = 0;
+        try{
+            destino = std::stoi(input);
+        }catch(const std::exception&){
+            std::cout<<"Input no validop. Escribe el numero de cuarto o utiliza el cheat code."<<std::endl;
+            continue;
+        }
+        if(pasillos.buscar(Arista(destino,0)) == -1){
+            std::cout<<"No hay pasillo del cuarto "<<actual<<" al cuarto "<<destino<<std::endl;
+            continue;
+        }
+        return destino;
+    }
+}
+    std::string Juego::rutaAString(const listaDoble<int>& ruta) const{
+        std::string texto;
+        for(int i = 0; i < ruta.tamano(); i++){
+            if(i>0){
+                texto+=" -> ";
+            }
+            texto += std::to_string(ruta.obtener(i));
+        }
+        return texto;
+    }
+    

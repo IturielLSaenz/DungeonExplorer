@@ -60,12 +60,15 @@ void Jugador::registrarVictoria(const Monstruo& monstruo){
     derrotados.insertarFinal(monstruo);
     cuartosConquistados++;
 }
-void Jugador::mostrarResumen(const std::string& estado){
+void Jugador::mostrarResumen(const std::string& estado, const std::string& ruta, int cheatUsado){
     const std::string nombres_raza[] = {"Elf","Human","Dwarf"};
     std::cout<<"Jugador: "<<nombre<<std::endl;
     std::cout<<"Raza: "<<nombres_raza[raza]<<std::endl;
     std::cout<<"Cuartos conquistados: "<<cuartosConquistados<<" de 20"<<std::endl;
     std::cout<<"Estado: "<<estado<<std::endl;
+    // aqui agregue la ruta recorrida apoyandome del algoritmo implementado de dijsktra y el conteo de uso de cheats.
+    std::cout<<"Ruta recorrida (dijsktra): "<<ruta<<std::endl;
+    std::cout<<"Cheat usado: "<<cheatUsado<<" veces"<<std::endl;
     std::cout<<std::endl;
     std::cout<<"Monstruos derrotados (por nombre):"<<std::endl;
     listaDoble<Monstruo> resumen = derrotados;

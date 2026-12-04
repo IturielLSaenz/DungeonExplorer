@@ -15,6 +15,6 @@ bool Arista::operator==(const Arista& otro) const{
     return this->destino == otro.destino;
 }
 std::ostream& operator<<(std::ostream& os, const Arista& a){
-    os<<"Destino: "<<a.getDestino()<<" Peso: "<<a.getPeso();
+    os<<"Cuarto: "<<a.getDestino()<<" Trampa: "<<a.getPeso();
     return os;
 }
